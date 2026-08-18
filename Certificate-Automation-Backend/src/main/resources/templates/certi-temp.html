@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Certificate Verification</title>
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .certificate-container {
+            width: 800px;
+            padding: 20px;
+            background-color: #0a2342;
+            box-shadow: 0 0 20px rgba(0, 114, 255, 0.5), 0 0 50px rgba(0, 198, 255, 0.8);
+            border-radius: 10px;
+        }
+
+        .certificate {
+            background-color: #fdfcf8;
+            border: 2px solid #bda165;
+            padding: 30px;
+            text-align: center;
+            color: #0a2342;
+        }
+
+        .certificate-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 36px;
+            margin: 0;
+            letter-spacing: 3px;
+        }
+
+        .certificate-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 5px 0 20px 0;
+        }
+
+        .certificate-body p {
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        .recipient-name {
+            font-family: 'Great Vibes', cursive;
+            font-size: 36px;
+            margin: 10px 0;
+            border-bottom: 1px solid #bda165;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .status {
+            font-size: 20px;
+            font-weight: bold;
+            color: green;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <div class="certificate">
+            <div class="certificate-header">
+                <h1>CERTIFICATE</h1>
+                <h2>VERIFIED</h2>
+            </div>
+
+            <div class="certificate-body">
+                <p>Participant: <span th:text="${participant}">Participant Name</span></p>
+                <p>Email: <span th:text="${email}">participant@example.com</span></p>
+                <p>Event: <span th:text="${event}">Event Name</span></p>
+                <p>Date: <span th:text="${date}">DD/MM/YYYY</span></p>
+                <p class="status" th:text="${status}">VALID</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

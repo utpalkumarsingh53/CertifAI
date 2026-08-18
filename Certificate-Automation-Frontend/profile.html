@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Organizer Profile</title>
+    <style>
+        .event-card .add-participant-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.event-card .add-participant-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+}
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        /* Organizer Card */
+        .organizer-card {
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+            margin-bottom: 40px;
+            border-left: 6px solid #00c6ff;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .organizer-card h2 {
+            margin: 0 0 10px;
+            color: #0072ff;
+        }
+
+        .organizer-card p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+
+        /* Events grid */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .event-card {
+            background: rgba(0, 198, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .event-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .event-card h3 {
+            margin-top: 0;
+            color: #0072ff;
+        }
+
+        .event-card p {
+            font-size: 14px;
+        }
+
+        .add-event-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+
+        .add-event-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .event-date {
+            font-size: 13px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Organizer Info -->
+        <div class="organizer-card" id="organizerCard">
+            <h2 id="orgName"></h2>
+            <p>Email: <span id="orgEmail"></span></p>
+            <p>Events Organized: <span id="orgEventsCount"></span></p>
+        </div>
+
+        <!-- Events -->
+        <div class="events-grid" id="eventsGrid">
+            <!-- Add event card -->
+            <div class="event-card add-event-card" id="addEventCard">
+                + Create New Event
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const organizer = JSON.parse(localStorage.getItem("organizer"));
+            const token = localStorage.getItem("organizerToken");
+
+            if (!organizer || !token) {
+                alert("Please login first!");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Display organizer info
+            document.getElementById("orgName").textContent = organizer.name;
+            document.getElementById("orgEmail").textContent = organizer.email;
+
+            // Fetch organizer's events
+            const eventsGrid = document.getElementById("eventsGrid");
+            try {
+                const res = await fetch("http://127.0.0.1:9999/api/events/my-events", {
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+                const events = await res.json();
+                document.getElementById("orgEventsCount").textContent = events.length;
+
+                events.forEach(event => {
+    const card = document.createElement("div");
+    card.classList.add("event-card");
+
+    card.innerHTML = `
+        <h3>${event.eventName}</h3>
+        <p>${event.description}</p>
+        <p class="event-date">Date: ${new Date(event.eventDate).toLocaleDateString()}</p>
+        <p>Participants: ${event.participants.length}</p>
+    `;
+
+    // Make the card clickable
+    card.addEventListener("click", () => {
+        // Redirect to participants page with eventId as query param
+        window.location.href = `participants.html?eventId=${event.id}`;
+    });
+
+    eventsGrid.appendChild(card);
+});
+
+
+            } catch (err) {
+                console.error(err);
+            }
+
+            // Add event click
+            const addEventCard = document.getElementById("addEventCard");
+            addEventCard.addEventListener("click", () => {
+                window.location.href = "create-event.html";
+            });
+        });
+
+        const card = document.createElement("div");
+card.classList.add("event-card");
+
+card.innerHTML = `
+    <h3>${event.eventName}</h3>
+    <p>${event.description}</p>
+    <p class="event-date">Date: ${event.eventDate}</p>
+    <p>Participants: ${event.participants.length}</p>
+    <button class="add-participant-btn" onclick="window.location.href='add-participant.html?eventId=${event.id}'">
+        Add Participants
+    </button>
+`;
+
+    </script>
+</body>
+</html>

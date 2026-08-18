@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>CertifAI - Certificate Automation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e17 0%, #1a1f2e 100%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Header with 3D Wave Animation - Fixed Z-Index */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            padding: 1.5rem 2rem;
+            z-index: 10000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            background: rgba(10, 14, 23, 0.98);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                rgba(0, 198, 255, 0.1) 0%, 
+                rgba(0, 114, 255, 0.05) 50%, 
+                rgba(0, 198, 255, 0.1) 100%);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .header.scrolled {
+            background: rgba(10, 14, 23, 0.98);
+            padding: 1rem 2rem;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .header.scrolled::before {
+            opacity: 1;
+            animation: headerWave 3s ease-in-out infinite;
+        }
+
+        /* Neon Light Line Below Menu Bar */
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                #00c6ff 20%, 
+                #0072ff 50%, 
+                #00c6ff 80%, 
+                transparent 100%);
+            box-shadow: 
+                0 0 10px #00c6ff,
+                0 0 20px #0072ff,
+                0 0 30px rgba(0, 198, 255, 0.5);
+            animation: neonPulse 2s ease-in-out infinite alternate;
+            z-index: 10001;
+        }
+
+        @keyframes neonPulse {
+            0% {
+                opacity: 0.7;
+                box-shadow: 
+                    0 0 10px #00c6ff,
+                    0 0 20px #0072ff,
+                    0 0 30px rgba(0, 198, 255, 0.5);
+            }
+            100% {
+                opacity: 1;
+                box-shadow: 
+                    0 0 15px #00c6ff,
+                    0 0 30px #0072ff,
+                    0 0 45px rgba(0, 198, 255, 0.8),
+                    0 0 60px rgba(0, 114, 255, 0.6);
+            }
+        }
+
+        @keyframes headerWave {
+            0%, 100% {
+                transform: translateY(0px) scaleY(1);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translateY(-2px) scaleY(1.02);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translateY(0px) scaleY(1);
+                opacity: 0.3;
+            }
+            75% {
+                transform: translateY(2px) scaleY(0.98);
+                opacity: 0.5;
+            }
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 10002;
+            white-space: nowrap;
+             display: flex;
+            align-items: center; /* Vertically centers image and text */
+            gap: 0.5rem; /* Adds space between image and text */
+
+            
+        }
+
+        .logo-certif {
+            color: #ffffff;
+            position: relative;
+            display: inline-block;
+        
+        }
+
+        .logo-ai {
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(0, 198, 255, 0.7);
+            position: relative;
+            display: inline-block;
+            animation: aiFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes aiFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            z-index: 10002;
+            padding: 0.5rem;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background: #00c6ff;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        .menu-options {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            position: relative;
+            z-index: 10002;
+            transition: all 0.3s ease;
+        }
+
+        .menu-option {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.4s ease;
+            position: relative;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .menu-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(0, 198, 255, 0.2), 
+                transparent);
+            transition: left 0.6s ease;
+        }
+
+        .menu-option:hover::before {
+            left: 100%;
+        }
+
+        .menu-option:hover {
+            color: #00c6ff;
+            transform: translateY(-3px);
+            background: rgba(0, 198, 255, 0.1);
+            box-shadow: 
+                0 5px 15px rgba(0, 198, 255, 0.2),
+                0 0 20px rgba(0, 198, 255, 0.1);
+        }
+
+        .menu-option.active {
+            color: #00c6ff;
+            background: rgba(0, 198, 255, 0.15);
+            animation: activePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes activePulse {
+            0%, 100% {
+                box-shadow: 
+                    0 0 0 0 rgba(0, 198, 255, 0.4),
+                    0 5px 15px rgba(0, 198, 255, 0.2);
+            }
+            50% {
+                box-shadow: 
+                    0 0 0 10px rgba(0, 198, 255, 0),
+                    0 5px 15px rgba(0, 198, 255, 0.3);
+            }
+        }
+
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* 3D Wave Background for CertifAI - Responsive */
+        .wave-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(0, 198, 255, 0.1) 50%, 
+                transparent 100%);
+            animation: waveMove 15s linear infinite;
+            transform-origin: center bottom;
+        }
+
+        .wave-1 {
+            animation-duration: 20s;
+            animation-delay: 0s;
+            height: 80%;
+            opacity: 0.3;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(0, 114, 255, 0.1) 50%, 
+                transparent 100%);
+        }
+
+        .wave-2 {
+            animation-duration: 15s;
+            animation-delay: -5s;
+            height: 60%;
+            opacity: 0.4;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(0, 198, 255, 0.15) 50%, 
+                transparent 100%);
+        }
+
+        .wave-3 {
+            animation-duration: 25s;
+            animation-delay: -10s;
+            height: 40%;
+            opacity: 0.5;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(86, 204, 242, 0.1) 50%, 
+                transparent 100%);
+        }
+
+        @keyframes waveMove {
+            0% {
+                transform: translateX(0) translateZ(0) scaleY(1);
+            }
+            50% {
+                transform: translateX(-25%) translateZ(0) scaleY(0.9);
+            }
+            100% {
+                transform: translateX(-50%) translateZ(0) scaleY(1);
+            }
+        }
+
+        /* Floating geometric shapes - Responsive */
+        .shape {
+            position: absolute;
+            border-radius: 8px;
+            opacity: 0.15;
+            animation: float 25s infinite ease-in-out;
+            border: 2px solid;
+        }
+
+        .shape-1 {
+            top: 10%;
+            left: 5%;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            animation-delay: 0s;
+            box-shadow: 
+                0 0 15px rgba(0, 198, 255, 0.6),
+                0 0 30px rgba(0, 114, 255, 0.4);
+            border-color: #00c6ff;
+        }
+
+        .shape-2 {
+            top: 70%;
+            left: 80%;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #ff8a00, #e52e71);
+            border-radius: 50%;
+            animation-delay: -5s;
+            box-shadow: 
+                0 0 15px rgba(255, 138, 0, 0.6),
+                0 0 30px rgba(229, 46, 113, 0.4);
+            border-color: #ff8a00;
+        }
+
+        .shape-3 {
+            top: 40%;
+            left: 70%;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            animation-delay: -10s;
+            box-shadow: 
+                0 0 15px rgba(0, 210, 255, 0.6),
+                0 0 30px rgba(58, 123, 213, 0.4);
+            border-color: #00d2ff;
+        }
+
+        .shape-4 {
+            top: 60%;
+            left: 15%;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #f857a6, #ff5858);
+            animation-delay: -15s;
+            box-shadow: 
+                0 0 15px rgba(248, 87, 166, 0.6),
+                0 0 30px rgba(255, 88, 88, 0.4);
+            border-color: #f857a6;
+        }
+
+        .shape-5 {
+            top: 20%;
+            left: 60%;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #56ccf2, #2f80ed);
+            border-radius: 20px;
+            animation-delay: -7s;
+            box-shadow: 
+                0 0 15px rgba(86, 204, 242, 0.6),
+                0 0 30px rgba(47, 128, 237, 0.4);
+            border-color: #56ccf2;
+        }
+
+        /* Clear grid lines */
+        .grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 198, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 198, 255, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Clear connection lines - Responsive */
+        .connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 198, 255, 0.4), transparent);
+            transform-origin: left center;
+            animation: connection-pulse 8s infinite ease-in-out;
+        }
+
+        .connection-1 {
+            top: 30%;
+            left: 10%;
+            width: 150px;
+            transform: rotate(45deg);
+            animation-delay: 0s;
+        }
+
+        .connection-2 {
+            top: 50%;
+            left: 20%;
+            width: 120px;
+            transform: rotate(-30deg);
+            animation-delay: 2s;
+        }
+
+        .connection-3 {
+            top: 70%;
+            left: 60%;
+            width: 140px;
+            transform: rotate(15deg);
+            animation-delay: 4s;
+        }
+
+        .connection-4 {
+            top: 40%;
+            left: 80%;
+            width: 180px;
+            transform: rotate(-60deg);
+            animation-delay: 6s;
+        }
+
+        /* Clear floating dots - Responsive */
+        .dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(0, 198, 255, 0.6);
+            border-radius: 50%;
+            animation: dot-float 20s infinite linear;
+            box-shadow: 0 0 8px rgba(0, 198, 255, 0.4);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-15px) rotate(120deg);
+            }
+            66% {
+                transform: translateY(8px) rotate(240deg);
+            }
+        }
+
+        @keyframes connection-pulse {
+            0%, 100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes dot-float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-80px) translateX(15px);
+                opacity: 0;
+            }
+        }
+
+        /* Content Overlay - Responsive */
+        .content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .main-logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            
+            letter-spacing: -1px;
+            position: relative;
+            /* line-height:1rem; */
+            margin-top: 0px;
+            padding-top: 0px;
+            
+            
+        }
+
+        .main-logo-certif {
+            color: #ffffff;
+            position: relative;
+            display: inline-block;
+            animation: textGlow 3s ease-in-out infinite alternate;
+            margin-top: 0;
+            font-size: 4.5rem;
+            padding-top: 0px;
+            
+        }
+
+        .main-logo-ai {
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(0, 198, 255, 0.8);
+            position: relative;
+            display: inline-block;
+            font-size: 4.5rem;
+            animation: aiFloat 4s ease-in-out infinite, textGlow 3s ease-in-out infinite alternate;
+             padding-top: 0px;
+             margin-top: 0;
+        }
+
+        @keyframes textGlow {
+            0% {
+                text-shadow: 0 0 15px rgba(0, 198, 255, 0.5);
+            }
+            100% {
+                text-shadow: 0 0 25px rgba(0, 198, 255, 0.8), 0 0 35px rgba(0, 114, 255, 0.6);
+            }
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #cbd5e0;
+            max-width: 90%;
+            line-height: 1.6;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* BUTTON CONTAINER - ALWAYS VERTICAL */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        /* Login Button with Neon Border and Fill Animation - Responsive */
+        .login-button {
+            display: inline-block;
+            padding: 12px 25px;
+            background: transparent;
+            color: #00c6ff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.4s ease;
+            letter-spacing: 0.5px;
+            border: 2px solid #00c6ff;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 
+                0 0 8px rgba(0, 198, 255, 0.5),
+                0 0 15px rgba(0, 198, 255, 0.3);
+            width: 100%;
+        }
+
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                rgba(0, 198, 255, 0.2) 0%, 
+                rgba(0, 114, 255, 0.6) 50%, 
+                rgba(0, 198, 255, 0.2) 100%);
+            transition: left 0.5s ease;
+            z-index: -1;
+        }
+
+        .login-button:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 
+                0 0 12px rgba(0, 198, 255, 0.8),
+                0 0 25px rgba(0, 198, 255, 0.5),
+                0 0 35px rgba(0, 198, 255, 0.3);
+        }
+
+        .login-button:hover::before {
+            left: 0;
+        }
+
+        .secondary-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: transparent;
+            color: #00c6ff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border: 2px solid #00c6ff;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .secondary-button:hover {
+            background: rgba(0, 198, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 198, 255, 0.3);
+        }
+
+        /* Section Styles - Responsive */
+        .section {
+            padding: 4rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .section-content {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #cbd5e0;
+            text-align: center;
+            max-width: 90%;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        /* ========== RESPONSIVE BREAKPOINTS ========== */
+
+        /* Tablets and Small Laptops */
+        @media (min-width: 768px) {
+            .header {
+                padding: 1.5rem 3rem;
+            }
+            
+            .header.scrolled {
+                padding: 1rem 3rem;
+            }
+            
+            .logo {
+                font-size: 2.2rem;
+            }
+            
+            .menu-options {
+                gap: 2rem;
+            }
+            
+            .menu-option {
+                font-size: 1.1rem;
+                padding: 0.8rem 1.5rem;
+            }
+            
+            .main-logo {
+                font-size: 2.5rem;
+                margin-bottom: 20px;
+            }
+            
+            .tagline {
+                font-size: 1.4rem;
+                max-width: 80%;
+            }
+            
+            .button-container {
+                max-width: 350px;
+            }
+            
+            .login-button, .secondary-button {
+                width: 100%;
+                padding: 14px 30px;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .section-content {
+                font-size: 1.2rem;
+                max-width: 80%;
+            }
+            
+            .shape-1, .shape-2, .shape-3, .shape-4, .shape-5 {
+                transform: scale(1.2);
+            }
+        }
+
+        /* Large Laptops and Desktops */
+        @media (min-width: 1024px) {
+            .header {
+                padding: 2rem 4rem;
+            }
+            
+            .header.scrolled {
+                padding: 1.5rem 4rem;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .menu-options {
+                gap: 2.5rem;
+            }
+            
+            .menu-option {
+                font-size: 1.2rem;
+                padding: 0.3rem 1rem;
+            }
+            
+            .main-logo {
+                font-size: 3rem;
+                margin-bottom:20px;
+            }
+            
+            .tagline {
+                font-size: 1.6rem;
+                max-width: 700px;
+            }
+            
+            .button-container {
+                max-width: 400px;
+            }
+            
+            .login-button, .secondary-button {
+                width: 100%;
+                padding: 16px 35px;
+                font-size: 1.2rem;
+            }
+            
+            .section-title {
+                font-size: 3rem;
+            }
+            
+            .section-content {
+                font-size: 1.3rem;
+                max-width: 800px;
+            }
+            
+            .shape-1, .shape-2, .shape-3, .shape-4, .shape-5 {
+                transform: scale(1.5);
+            }
+            
+            .content {
+                margin-top: 120px;
+            }
+        }
+
+        /* Mobile Devices - FIXED FONT SIZES */
+        @media (max-width: 767px) {
+            .header {
+                padding: 1rem;
+                flex-wrap: wrap;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+            
+            .menu-options {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(10, 14, 23, 0.98);
+                backdrop-filter: blur(10px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 2rem;
+                transition: right 0.3s ease;
+                z-index: 10000;
+            }
+            
+            .menu-options.active {
+                right: 0;
+            }
+            
+            .menu-option {
+                font-size: 1.1rem; /* Fixed: was 0.8rem */
+                padding: 1rem 2rem;
+                width: 80%;
+                text-align: center;
+            }
+            
+            .content {
+                margin-top: 100px;
+                padding: 1rem;
+            }
+            
+            .main-logo {
+                font-size: 1.5rem; /* Fixed: was 1rem */
+                margin-bottom: 1rem;
+            }
+            
+            .tagline {
+                font-size: 1.1rem; /* Fixed: was 0.8rem */
+                max-width: 95%;
+                margin-bottom: 1.5rem;
+            }
+            
+            .button-container {
+                max-width: 280px;
+            }
+            
+            .section {
+                padding: 3rem 1rem;
+            }
+            
+            .section-title {
+                font-size: 2rem; /* Fixed: was 1.5rem */
+                margin-bottom: 1.5rem;
+            }
+            
+            .section-content {
+                font-size: 1rem; /* Fixed: was 0.5rem */
+                max-width: 95%;
+                line-height: 1.6;
+            }
+            
+            .shape-1, .shape-2, .shape-3, .shape-4, .shape-5 {
+                transform: scale(0.8);
+            }
+            
+            .connection-1, .connection-2, .connection-3, .connection-4 {
+                width: 100px;
+            }
+        }
+
+        /* Extra Small Mobile Devices */
+        @media (max-width: 480px) {
+            .header {
+                padding: 0.8rem;
+            }
+            
+            .logo {
+                font-size: 1.3rem;
+            }
+            
+            .main-logo {
+                font-size: 2rem;
+            }
+            
+            .tagline {
+                font-size: 1rem;
+            }
+            
+            .menu-options {
+                width: 85%;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .section-content {
+                font-size: 0.95rem;
+            }
+            
+            .shape-1, .shape-2, .shape-3, .shape-4, .shape-5 {
+                transform: scale(0.6);
+            }
+        }
+
+        /* Very Large Screens */
+        @media (min-width: 1440px) {
+            .header {
+                padding: 2.5rem 6rem;
+            }
+            
+            .header.scrolled {
+                padding: 2rem 6rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .menu-options {
+                gap: 3rem;
+            }
+            
+            .menu-option {
+                font-size: 1.3rem;
+                padding: 1rem 2rem;
+            }
+            
+            .main-logo {
+                font-size: 2rem;
+            }
+            
+            .tagline {
+                font-size: 1.8rem;
+                max-width: 800px;
+            }
+            
+            .button-container {
+                max-width: 450px;
+            }
+            
+            .login-button, .secondary-button {
+                width: 100%;
+                padding: 18px 40px;
+                font-size: 1.3rem;
+            }
+            
+            .section-title {
+                font-size: 3.5rem;
+            }
+            
+            .section-content {
+                font-size: 1.4rem;
+                max-width: 900px;
+            }
+            
+            .shape-1, .shape-2, .shape-3, .shape-4, .shape-5 {
+                transform: scale(1.8);
+            }
+        }
+        body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f8ff;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    padding: 20px;
+    text-align: center;
+    background-color: rgba(0, 198, 255, 0.2);
+}
+
+header h1 {
+    margin: 0;
+    color: #0077aa;
+}
+
+.events-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.event-card {
+    background-color: rgba(0, 198, 255, 0.1);
+    padding: 20px;
+    border-radius: 12px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 198, 255, 0.3);
+}
+
+.event-card h2 {
+    margin-top: 0;
+    color: #0077aa;
+}
+
+.event-card p {
+    color: #333;
+}
+
+.event-card .info {
+    margin-top: 10px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+    </style>
+</head>
+<body>
+    <!-- Header with 3D Wave Animation -->
+    <header class="header">
+        <a href="#" class="logo">
+            <img src="/images/logo3.png" alt="cerifAI" width="90px" height="80px">  <span class="logo-certif">Certif</span><span class="logo-ai">AI </span>
+            
+        </a>
+        
+        <div class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <div class="menu-options" id="menuOptions">
+            <a href="#Home" class="menu-option active">Home</a>
+            <a href="#About" class="menu-option">About</a>
+            <a href="#Events" class="menu-option">Events</a>
+            <a href="Templates" class="menu-option">Templates</a>
+            <a href="#Contact" class="menu-option">Contact</a>
+        </div>
+    </header>
+
+    <!-- Background Animation -->
+    <div class="background-container">
+        <!-- 3D Wave Background -->
+        <div class="wave-container">
+            <div class="wave wave-1"></div>
+            <div class="wave wave-2"></div>
+            <div class="wave wave-3"></div>
+        </div>
+        
+        <!-- Clear grid -->
+        <div class="grid"></div>
+        
+        <!-- Floating geometric shapes with clear borders -->
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+        
+        <!-- Connection lines -->
+        <div class="connection connection-1"></div>
+        <div class="connection connection-2"></div>
+        <div class="connection connection-3"></div>
+        <div class="connection connection-4"></div>
+        
+        <!-- Floating dots container -->
+        <div id="dots-container"></div>
+    </div>
+
+    <!-- Home Section -->
+    <section id="home" class="content">
+        <h1 class="main-logo">
+            <span class="main-logo-certif">Certif</span><span class="main-logo-ai">AI</span>
+        </h1>
+        <p class="tagline">AI-Powered Certificate Automation for EventEye. Generate, verify, and distribute certificates with precision and speed.</p>
+        <div class="button-container">
+            <a href="login.html"> <button class="login-button">Login Here</button></a>
+           
+            <a href="register.html">  <button class="secondary-button">Not registered? Sign up here</button></a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section">
+        <h2 class="section-title">About</h2>
+        <p class="section-content">
+            About CertifAI
+CertifAI is an AI-powered certificate automation platform that helps event organizers, institutes, and businesses recognize achievements quickly, accurately, and securely. Our system eliminates manual effort by automating certificate design, personalization, and delivery — at scale. With AI-driven name verification and QR-based authenticity checks, every certificate issued through CertifAI is error-free, trustworthy, and instantly verifiable.
+
+
+        </p>
+    </section>
+
+    <header>
+        <h1>Ongoing Events</h1>
+    </header>
+
+    <div id="eventsContainer" class="events-container">
+        <!-- Events will be injected here dynamically -->
+    </div>
+
+
+
+ <section id="Templates"class="section">
+        <h2 class="section-title">Templates</h2>
+        <p class="section-content">
+            Templates
+CertifAI is an AI-powered certificate automation platform that helps event organizers, institutes, and businesses recognize achievements quickly, accurately, and securely. Our system eliminates manual effort by automating certificate design, personalization, and delivery — at scale. With AI-driven name verification and QR-based authenticity checks, every certificate issued through CertifAI is error-free, trustworthy, and instantly verifiable.
+
+
+        </p>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section">
+        <h2 class="section-title">Contact Us</h2>
+        <p class="section-content">
+            contact
+               Have questions or need support? Our team is here to help.
+📧 Email: support@certifai.com
+
+📱 Phone/WhatsApp: +91-XXXXXXXXXX
+📍 Office: [Your City, Address]
+
+2. Startup Vibe (Friendly & Engaging)
+
+Let’s Connect
+Whether you’re an organizer, an institute, or just curious about CertifAI — we’d love to hear from you!
+
+✉ General Queries: hello@certifai.com
+
+💼 Business Partnerships: partnerships@certifai.com
+
+🛠 Technical Support: support@certifai.com
+
+Follow us on social media for updates: [LinkedIn] | [Twitter] | [Instagram]
+
+
+        </p>
+    </section>
+
+    <script>
+        // Generate floating dots
+        const dotsContainer = document.getElementById('dots-container');
+        
+        for (let i = 0; i < 30; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            
+            dot.style.left = Math.random() * 100 + 'vw';
+            dot.style.top = Math.random() * 100 + 'vh';
+            dot.style.animationDelay = (Math.random() * 20) + 's';
+            dot.style.animationDuration = (15 + Math.random() * 15) + 's';
+            
+            // Randomize dot size and color
+            const size = 4 + Math.random() * 6;
+            dot.style.width = size + 'px';
+            dot.style.height = size + 'px';
+            
+            const colors = [
+                'rgba(0, 198, 255, 0.7)',
+                'rgba(0, 114, 255, 0.7)',
+                'rgba(255, 138, 0, 0.6)',
+                'rgba(229, 46, 113, 0.6)'
+            ];
+            dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+            
+            dotsContainer.appendChild(dot);
+        }
+        
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu functionality
+        const menuToggle = document.getElementById('menuToggle');
+        const menuOptions = document.getElementById('menuOptions');
+        
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            menuOptions.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.menu-option').forEach(option => {
+            option.addEventListener('click', () => {
+                menuToggle.classList.remove('active');
+                menuOptions.classList.remove('active');
+            });
+        });
+
+        // Update active menu option on scroll
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const sections = document.querySelectorAll('section');
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            document.querySelectorAll('.menu-option').forEach(option => {
+                option.classList.remove('active');
+                if (option.getAttribute('href') === `#${current}`) {
+                    option.classList.add('active');
+                }
+            });
+        });
+
+        // Add subtle mouse interaction
+        document.addEventListener('mousemove', (e) => {
+            const cursorX = e.clientX / window.innerWidth;
+            const cursorY = e.clientY / window.innerHeight;
+            
+            const shapes = document.querySelectorAll('.shape');
+            shapes.forEach((shape, index) => {
+                const speed = 0.005 * (index + 1);
+                const xMove = (cursorX - 0.5) * 20 * speed;
+                const yMove = (cursorY - 0.5) * 20 * speed;
+                
+                shape.style.transform += ` translate(${xMove}px, ${yMove}px)`;
+            });
+        });
+        document.addEventListener("DOMContentLoaded", loadEvents);
+
+async function loadEvents() {
+    try {
+        const res = await fetch("http://127.0.0.1:9999/api/events/ongoing");
+        const events = await res.json();
+
+        const container = document.getElementById("eventsContainer");
+        container.innerHTML = "";
+
+        events.forEach(event => {
+            const card = document.createElement("div");
+            card.className = "event-card";
+
+            let participantsInfo = '';
+            if (event.participants && event.participants.length > 0) {
+                participantsInfo = `<p class="info"><strong>Participants:</strong> ${event.participants.length}</p>`;
+            } else {
+                participantsInfo = `<p class="info"><em>No participants yet</em></p>`;
+            }
+
+            let templateInfo = '';
+            if (event.certificateTemplate) {
+                templateInfo = `<p class="info"><strong>Template:</strong> ${event.certificateTemplate.templateName}</p>`;
+            } else {
+                templateInfo = `<p class="info"><em>No template uploaded</em></p>`;
+            }
+
+            card.innerHTML = `
+                <h2 style="color:#0072ff;">${event.eventName}</h2>
+                <p>${event.description}</p>
+                <p class="info"><strong>Date:</strong> ${event.eventDate}</p>
+                ${participantsInfo}
+                ${templateInfo}
+            `;
+
+            container.appendChild(card);
+        });
+    } catch (err) {
+        console.error("Error loading events:", err);
+        const container = document.getElementById("eventsContainer");
+        container.innerHTML = `<p style="color:red; text-align:center;">Failed to load events.</p>`;
+    }
+}
+
+        
+
+       
+
+        // Handle window resize for responsive adjustments
+        window.addEventListener('resize', function() {
+            // Close mobile menu if window is resized to desktop size
+            if (window.innerWidth > 767) {
+                menuToggle.classList.remove('active');
+                menuOptions.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

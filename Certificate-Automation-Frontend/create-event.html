@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Event</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+        }
+
+        h2 {
+            text-align: center;
+            color: #0072ff;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #0072ff;
+        }
+
+        .input-group input, 
+        .input-group textarea {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #00c6ff;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s ease;
+        }
+
+        .input-group input:focus, 
+        .input-group textarea:focus {
+            border-color: #0072ff;
+            box-shadow: 0 0 10px rgba(0, 198, 255, 0.5);
+        }
+
+        textarea {
+            resize: none;
+            height: 100px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+        }
+
+        .back-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: #fff;
+            color: #0072ff;
+            border: 2px solid #00c6ff;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #00c6ff;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create New Event</h2>
+        <form id="createEventForm">
+            <div class="input-group">
+                <label for="eventName">Event Name</label>
+                <input type="text" id="eventName" placeholder="Enter Event Name" required>
+            </div>
+
+            <div class="input-group">
+                <label for="description">Description</label>
+                <textarea id="description" placeholder="Enter Event Description" required></textarea>
+            </div>
+
+            <div class="input-group">
+                <label for="eventDate">Event Date</label>
+                <input type="date" id="eventDate" required>
+            </div>
+
+            <button type="submit" class="submit-btn">Create Event</button>
+            <button type="button" class="back-btn" id="backBtn">Back to Profile</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const token = localStorage.getItem("organizerToken");
+            if (!token) {
+                alert("Please login first!");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const form = document.getElementById("createEventForm");
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const eventName = document.getElementById("eventName").value.trim();
+                const description = document.getElementById("description").value.trim();
+                const eventDate = document.getElementById("eventDate").value;
+
+                if (!eventName || !description || !eventDate) {
+                    alert("Please fill all fields");
+                    return;
+                }
+
+                const eventData = {
+                    eventName,
+                    description,
+                    eventDate
+                };
+
+                try {
+                    const res = await fetch("http://127.0.0.1:9999/api/events/add", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify(eventData)
+                    });
+
+                    if (!res.ok) {
+                        const err = await res.json();
+                        throw new Error(err.message || "Failed to create event");
+                    }
+
+                    const newEvent = await res.json();
+                    alert("Event created successfully!");
+
+                    // Redirect back to profile
+                    window.location.href = "profile.html";
+
+                } catch (err) {
+                    console.error(err);
+                    alert("Error creating event: " + err.message);
+                }
+            });
+
+            // Back button
+            document.getElementById("backBtn").addEventListener("click", () => {
+                window.location.href = "profile.html";
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Certificate of Appreciation</title>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 12mm;
+        }
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .certificate-container {
+            width: 800px;
+            height: 550px;
+            padding: 15px;
+            background-color: #0a2342;
+            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+        }
+        .certificate {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #bda165;
+            background-color: #fdfcf8;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            box-sizing: border-box;
+            color: #0a2342;
+        }
+        .corner-ornament {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M 0 50 C 0 22, 22 0, 50 0 L 50 10 L 40 10 C 28 10, 10 28, 10 40 L 10 50 Z" fill="%23bda165"/></svg>');
+            background-repeat: no-repeat;
+            background-size: contain;
+        }
+        .top-left { top: -2px; left: -2px; }
+        .top-right { top: -2px; right: -2px; transform: rotate(90deg); }
+        .bottom-left { bottom: -2px; left: -2px; transform: rotate(-90deg); }
+        .bottom-right { bottom: -2px; right: -2px; transform: rotate(180deg); }
+
+        .certificate-header h1 { font-family: 'Cinzel', serif; font-size: 36px; margin: 0; letter-spacing: 3px; }
+        .certificate-header h2 { font-size: 18px; font-weight: 700; margin-top: 5px; letter-spacing: 2px; }
+
+        .certificate-body { margin-top: 20px; }
+        .awarded-to { font-size: 16px; margin: 15px 0 8px 0; }
+        .recipient-name { font-family: 'Great Vibes', cursive; font-size: 42px; margin: 0; border-bottom: 1px solid #bda165; padding-bottom: 8px; display: inline-block; }
+        .certificate-event, .certificate-organizer, .certificate-date { font-size: 14px; margin: 5px 0; }
+        .certificate-reason { font-size: 12px; max-width: 500px; margin: 15px auto 0 auto; line-height: 1.4; }
+
+        .certificate-footer {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 30px;
+        }
+        .signature-block { width: 180px; }
+        .signature-line { border-top: 1px solid #0a2342; padding-top: 4px; }
+        .signature-name { font-family: 'Great Vibes', cursive; font-size: 22px; }
+        .signature-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+        .logo-seal { width: 70px; height: auto; }
+        .qr-code img { width: 80px; height: 80px; }
+
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <div class="certificate">
+            <div class="corner-ornament top-left"></div>
+            <div class="corner-ornament top-right"></div>
+            <div class="corner-ornament bottom-left"></div>
+            <div class="corner-ornament bottom-right"></div>
+
+            <div class="certificate-header">
+                <h1>CERTIFICATE</h1>
+                <h2>OF APPRECIATION</h2>
+            </div>
+
+            <div class="certificate-body">
+                <p class="awarded-to">This certificate is proudly awarded to</p>
+                <h1 class="recipient-name" th:text="${name}">Recipient Name</h1>
+                <p class="certificate-event">Event: <span th:text="${event}">Event Name</span></p>
+                <p class="certificate-organizer">Organized by: <span th:text="${organizer}">Organizer Name</span></p>
+                <p class="certificate-date">Date: <span th:text="${date}">DD/MM/YYYY</span></p>
+                <p class="certificate-reason">This certificate is given for outstanding participation and achievements. Hopefully this certificate will be a great motivation.</p>
+            </div>
+
+            <div class="certificate-footer">
+                <div class="signature-block">
+                    <p class="signature-name">Pritam Kumar Branwal</p>
+                    <div class="signature-line"><p class="signature-title">COMPANY PRESIDENT</p></div>
+                </div>
+
+                <img th:src="@{./certi.png}" alt="Company Logo" class="logo-seal"/>
+
+                <div class="signature-block">
+                    <p class="signature-name">Sonu Thakur</p>
+                    <div class="signature-line"><p class="signature-title">BRANCH MANAGER</p></div>
+                </div>
+
+                <div class="qr-code">
+                    <img th:src="@{${qrPath}}" alt="QR Code"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

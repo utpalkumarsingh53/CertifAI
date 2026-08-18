@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Participants</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7ff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 198, 255, 0.2);
+        }
+
+        h2 {
+            color: #0072ff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .participants-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .participant-card {
+            background: rgba(0, 198, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 198, 255, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .participant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 198, 255, 0.5);
+        }
+
+        .participant-card h3 {
+            margin: 0 0 10px 0;
+            color: #0072ff;
+        }
+
+        .participant-card p {
+            margin: 5px 0;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .status {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .status.GENERATED { background-color: #00c6ff; color: white; }
+        .status.PENDING { background-color: #ffc600; color: white; }
+        .status.FAILED { background-color: #ff4c4c; color: white; }
+
+        .add-participant-btn {
+            display: block;
+            width: 200px;
+            margin: 40px auto 0 auto;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .add-participant-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+        }
+        .go-profile-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(45deg, #00c6ff, #0072ff);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 0 50px rgba(0, 198, 255, 0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.go-profile-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 198, 255, 0.3);
+}
+.generate-certificate-btn {
+    display: block;
+    width: 90%;
+    margin: 40px auto 20px auto;
+    padding: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(45deg, #00c6ff, #0072ff);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 0 50px rgba(0, 198, 255, 0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.generate-certificate-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 198, 255, 0.3);
+}
+
+.hover-box {
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 198, 255, 0.9); /* primary color */
+    color: #fff;
+    font-size: 1.5rem; /* larger font */
+    font-weight: bold;
+    padding: 30px 50px; /* bigger size */
+    border-radius: 15px;
+    box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    text-align: center;
+}
+.bulk-email-btn {
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    color: white;
+    padding: 12px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,198,255,0.3);
+    margin-bottom: 20px;
+    transition: transform 0.2s;
+}
+.bulk-email-btn:hover {
+    transform: translateY(-3px);
+}
+
+.email-form-container {
+    display: none; /* hidden by default */
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 450px;
+    background: rgba(0,198,255,0.1);
+    border: 2px solid #00c6ff;
+    border-radius: 15px;
+    padding: 25px;
+    z-index: 1000;
+    box-shadow: 0 0 50px rgba(0,114,255,0.5);
+}
+.email-form-container input, 
+.email-form-container textarea {
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #0072ff;
+}
+.send-email-btn {
+    background: #00c6ff;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.close-email-form {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    cursor: pointer;
+}
+.hover-msg {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,198,255,0.9);
+    color: white;
+    padding: 15px 30px;
+    border-radius: 15px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    font-size: 16px;
+    z-index: 2000;
+}
+
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button id="goProfileBtn" class="go-profile-btn">Go to Profile</button>
+        <h2>Event Participants</h2>
+        <div class="participants-container" id="participantsContainer"></div>
+        <button class="add-participant-btn" id="addParticipantBtn">Add Participant</button>
+          <!-- Generate Certificates Button -->
+    <button id="generateCertificateBtn" class="generate-certificate-btn">Generate Certificates</button>
+
+    <!-- Hover message box -->
+    <div id="hoverMsg" class="hover-box"></div>
+
+    <!-- Bulk Email Button -->
+     <button id="bulkEmailBtn" class="bulk-email-btn">Send Email</button>
+
+
+    <script>
+
+
+        
+        document.getElementById("goProfileBtn").addEventListener("click", () => {
+    window.location.href = "profile.html";
+});
+
+        // Get eventId from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = urlParams.get("eventId");
+        const token = localStorage.getItem("organizerToken");
+
+
+
+const generateBtn = document.getElementById("generateCertificateBtn");
+const hoverMsg = document.getElementById("hoverMsg");
+const bulkEmailBtn = document.getElementById("bulkEmailBtn");
+
+// Get eventId from URL
+
+
+bulkEmailBtn.addEventListener("click", () => {
+    // Simply navigate to send-email.html with eventId
+    window.location.href = `send-email.html?eventId=${eventId}`;
+});
+
+
+
+
+// Show email form
+
+
+// Close email form
+
+
+// Send emails
+
+// Check participant statuses on page load
+function checkGeneratedStatus() {
+    const participantStatuses = Array.from(document.querySelectorAll(".participant-status span"))
+        .map(span => span.textContent.trim());
+
+    // If all are "GENERATED", disable the button
+    if (participantStatuses.every(status => status === "GENERATED")) {
+        generateBtn.disabled = true;
+        generateBtn.style.opacity = 0.5; // visually indicate disabled
+        generateBtn.style.cursor = "not-allowed";
+    }
+}
+
+// Call on page load
+checkGeneratedStatus();
+
+generateBtn.addEventListener("click", () => {
+    fetch(`http://127.0.0.1:9999/api/certificates/events/${eventId}/generate`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        }
+    })
+    .then(res => {
+        if (res.ok) return res.text();
+        throw new Error("Failed to generate certificates");
+    })
+    .then(msg => {
+        // Show hover box
+        hoverMsg.textContent = msg;
+        hoverMsg.style.opacity = 1;
+
+        setTimeout(() => {
+            hoverMsg.style.opacity = 0;
+        }, 4000); // stays for 4 seconds
+
+        // Update all participant statuses to GENERATED
+        document.querySelectorAll(".participant-status span").forEach(span => {
+            span.textContent = "GENERATED";
+        });
+    })
+    .catch(err => {
+        console.error(err);
+        hoverMsg.textContent = "Error generating certificates!";
+        hoverMsg.style.opacity = 1;
+        setTimeout(() => hoverMsg.style.opacity = 0, 4000);
+    });
+});
+
+        const participantsContainer = document.getElementById("participantsContainer");
+
+        // Fetch participants
+        fetch(`http://127.0.0.1:9999/api/events/${eventId}/participants`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        })
+        .then(res => res.json())
+        .then(participants => {
+            participants.forEach(p => {
+                const card = document.createElement("div");
+                card.classList.add("participant-card");
+
+                card.innerHTML = `
+                    <h3>${p.fullName}</h3>
+                    <p>Email: ${p.email}</p>
+                    <p>Phone: ${p.phone}</p>
+                    <p>Certificate: <span class="status ${p.status}">${p.status}</span> </p>
+                    
+                `;
+
+                participantsContainer.appendChild(card);
+            });
+        })
+        .catch(err => console.error(err));
+
+        // Add participant button (redirect to add participant page)
+        document.getElementById("addParticipantBtn").addEventListener("click", () => {
+            window.location.href = `add-participant.html?eventId=${eventId}`;
+        });
+    </script>
+</body>
+</html>

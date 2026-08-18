@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Send Bulk Email</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: rgba(0,198,255,0.05);
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        max-width: 550px;
+        margin: 50px auto;
+        padding: 30px;
+        background: rgba(0,198,255,0.1);
+        border: 2px solid #00c6ff;
+        border-radius: 20px;
+        box-shadow: 0 0 50px rgba(0,114,255,0.5);
+    }
+    h2 {
+        text-align: center;
+        color: #0072ff;
+    }
+    label {
+        display: block;
+        margin: 15px 0 5px;
+        font-weight: bold;
+        color: #0072ff;
+    }
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #0072ff;
+        margin-bottom: 15px;
+        font-size: 15px;
+    }
+    textarea {
+        resize: vertical;
+        height: 120px;
+    }
+    .btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(90deg,#00c6ff,#0072ff);
+        color: #fff;
+        font-size: 16px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0,198,255,0.3);
+        transition: transform 0.2s;
+    }
+    .btn:hover {
+        transform: translateY(-3px);
+    }
+    .back-btn {
+        margin-top: 20px;
+        text-align: right;
+        font-weight: bold;
+        color: #0072ff;
+        cursor: pointer;
+    }
+    .hover-msg {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,198,255,0.9);
+        color: white;
+        padding: 15px 30px;
+        border-radius: 15px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        font-size: 16px;
+        z-index: 2000;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Send Bulk Email</h2>
+    <label for="emailSubject">Subject</label>
+    <input type="text" id="emailSubject" placeholder="Enter email subject" required>
+
+    <label for="emailMessage">Message</label>
+    <textarea id="emailMessage" placeholder="Write your message here..." required></textarea>
+
+    <button class="btn" id="sendEmailBtn">Send Emails</button>
+    <div class="back-btn" id="backBtn">← Back to Profile</div>
+</div>
+
+<div id="emailHoverMsg" class="hover-msg"></div>
+
+<script>
+    const sendEmailBtn = document.getElementById("sendEmailBtn");
+    const backBtn = document.getElementById("backBtn");
+    const emailHoverMsg = document.getElementById("emailHoverMsg");
+
+    // Get eventId from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const eventId = urlParams.get("eventId");
+    const token = localStorage.getItem("organizerToken");
+
+    backBtn.addEventListener("click", () => {
+        window.location.href = `participants.html?eventId=${eventId}`;
+    });
+
+    sendEmailBtn.addEventListener("click", () => {
+    const subject = document.getElementById("emailSubject").value.trim();
+    const message = document.getElementById("emailMessage").value.trim();
+
+    if (!subject || !message) {
+        alert("Please fill both subject and message!");
+        return;
+    }
+
+    fetch(`http://127.0.0.1:9999/api/emails/send/${eventId}`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ subject, message })
+    })
+    .then(res => {
+        if (res.ok) return res.text(); // <-- use text() instead of json()
+        throw new Error("Generation failed");
+    })
+    .then(data => {
+        // Show hover message
+        emailHoverMsg.textContent = "Emails sent successfully!";
+        emailHoverMsg.style.opacity = 1;
+
+        // Redirect after 3 seconds
+        setTimeout(() => {
+            emailHoverMsg.style.opacity = 0;
+            window.location.href = `profile.html`;
+        }, 3000);
+    })
+    .catch(err => {
+        console.error(err);
+        emailHoverMsg.textContent = "Error sending emails!";
+        emailHoverMsg.style.opacity = 1;
+        setTimeout(() => emailHoverMsg.style.opacity = 0, 4000);
+    });
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Participants</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7ff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            height: 600px; /* Increased height */
+            margin: 80px auto 40px auto;
+            padding: 60px 40px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 198, 255, 0.2);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h2 {
+            color: #0072ff;
+            font-size: 2.2rem;
+            margin-bottom: 50px;
+        }
+
+        .upload-box {
+            border: 3px dashed #00c6ff;
+            border-radius: 20px;
+            padding: 120px 20px; /* Increased padding for bigger box */
+            font-size: 1.3rem;
+            color: #0072ff;
+            background: rgba(0, 198, 255, 0.05);
+            transition: background 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            margin-bottom: 60px; /* Added more space below */
+        }
+
+        .upload-box.dragover {
+            background: rgba(0, 198, 255, 0.2);
+            box-shadow: 0 0 50px rgba(0, 198, 255, 0.4);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .upload-btn {
+            margin-top: 40px; /* pushed more down */
+            padding: 18px 35px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 60px rgba(0, 114, 255, 0.5);
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0, 198, 255, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 50px rgba(0, 114, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Upload Participants Excel</h2>
+        <label class="upload-box" id="uploadBox">
+            Drag & Drop your Excel file here or click to select
+            <input type="file" id="fileInput" accept=".xlsx,.xls">
+        </label>
+        <button class="upload-btn" id="uploadBtn">Upload Participants</button>
+    </div>
+
+    <a href="profile.html" class="back-btn">← Back to Profile</a>
+
+    <script>
+        const uploadBox = document.getElementById("uploadBox");
+        const fileInput = document.getElementById("fileInput");
+        const uploadBtn = document.getElementById("uploadBtn");
+
+        // Get eventId from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = urlParams.get("eventId");
+        const token = localStorage.getItem("organizerToken");
+
+        // Highlight on drag
+        uploadBox.addEventListener("dragover", e => {
+            e.preventDefault();
+            uploadBox.classList.add("dragover");
+        });
+
+        uploadBox.addEventListener("dragleave", e => {
+            uploadBox.classList.remove("dragover");
+        });
+
+        // Click to select
+        uploadBox.addEventListener("click", () => fileInput.click());
+
+        // Handle file selection
+        let selectedFile = null;
+        fileInput.addEventListener("change", (e) => {
+            selectedFile = e.target.files[0];
+            uploadBox.textContent = selectedFile.name;
+        });
+
+        // Upload file
+        uploadBtn.addEventListener("click", () => {
+            if (!selectedFile) {
+                alert("Please select an Excel file first!");
+                return;
+            }
+            console.log(localStorage.getItem("organizerToken"));
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+
+            fetch(`http://127.0.0.1:9999/api/events/${eventId}/upload`, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                },
+                body: formData
+            })
+            .then(res => {
+                if (res.ok) return res.json();
+                throw new Error("Upload failed");
+            })
+            .then(data => {
+                alert("Participants uploaded successfully!");
+                window.location.href = `participants.html?eventId=${eventId}`;
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Error uploading participants.");
+            });
+        });
+    </script>
+</body>
+</html>
